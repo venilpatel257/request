@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -278,7 +277,7 @@ input:focus, textarea:focus {
 
         <p class="small">
             By submitting, you're choosing to share your
-            Instagram ID and message with Venil via email. 💗
+            Instagram ID and message with Venil. 💗
         </p>
 
         <button class="yes" id="submitBtn" onclick="submitResponse()">
@@ -366,6 +365,14 @@ input:focus, textarea:focus {
 <script>
 
 // =================================
+// WEB3FORMS CONFIG
+// =================================
+
+// Get your free key at web3forms.com using your email
+const WEB3FORMS_ACCESS_KEY = "a073fe2c-206a-4467-beba-a28c7847e329";
+
+
+// =================================
 // SCREEN NAVIGATION
 // =================================
 
@@ -447,17 +454,15 @@ function finishNo() {
 
 
 // =================================
-// EMAIL SUBMISSION
+// EMAIL SUBMISSION VIA WEB3FORMS
 // =================================
 
 async function submitResponse() {
 
     let username = document.getElementById("insta").value.trim();
-
     username = username.replace(/^@/, "");
 
     const message = document.getElementById("message").value.trim();
-
     const button = document.getElementById("submitBtn");
 
     if (!username) {
@@ -474,33 +479,25 @@ async function submitResponse() {
     button.textContent = "Sending... 💌";
 
     try {
+        const response = await fetch("https://api.web3forms.com/submit", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            body: JSON.stringify({
+                access_key: WEB3FORMS_ACCESS_KEY,
+                subject: "New Instagram ID from your website 💗",
+                from_name: "Website Visitor",
+                Instagram_ID: "@" + username,
+                Message: message || "No additional message"
+            })
+        });
 
-        const response = await fetch(
-            "https://formsubmit.co/ajax/venilpatel1@gmail.com",
-            {
-                method: "POST",
+        const data = await response.json().catch(() => ({}));
 
-                headers: {
-                    "Content-Type": "application/json",
-                    "Accept": "application/json"
-                },
-
-                body: JSON.stringify({
-
-                    _subject: "New Instagram ID from your website 💗",
-
-                    Instagram_ID: "@" + username,
-
-                    Message: message || "No additional message"
-
-                })
-            }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok || data.success !== "true") {
-            throw new Error("Email submission failed");
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || `HTTP ${response.status}`);
         }
 
         document.getElementById("successMessage").textContent =
@@ -509,24 +506,13 @@ async function submitResponse() {
 
         changeScreen("screen4");
 
-    }
-
-    catch (error) {
-
-        alert(
-            "Something went wrong. Please try again. " +
-            "Make sure your email has been activated with FormSubmit."
-        );
-
-    }
-
-    finally {
-
+    } catch (error) {
+        console.error("Web3Forms error:", error);
+        alert("Something went wrong: " + error.message);
+    } finally {
         button.disabled = false;
         button.textContent = "Send my ID 💕";
-
     }
-
 }
 
 
